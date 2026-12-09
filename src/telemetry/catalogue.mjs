@@ -2,6 +2,8 @@
 // trigger and telemetry settings. Sent to the telemetry collector at startup and every
 // BFAST_TELEMETRY_CATALOGUE_INTERVAL_MS (default 10 minutes), so its dashboard lists every function,
 // including ones that were never called.
+import {context} from '@opentelemetry/api';
+import {suppressTracing} from '@opentelemetry/core';
 import {descriptorSettings, telemetryState} from './runtime.mjs';
 
 const text = (value, max) => typeof value === 'string' ? value.slice(0, max) : undefined;
@@ -42,8 +44,9 @@ export function startCatalogueSync(functions, {settings = telemetryState.config,
     const schedule = ms => { if (!stopped) { timer = setTimer(send, ms); timer?.unref?.(); } };
     async function send() {
         try {
-            const response = await fetchImpl(`${settings.url}/v1/bfast/functions`, {method: 'POST', body,
-                headers: {'Content-Type': 'application/json', ...(key ? {Authorization: `Bearer ${key}`} : {})}});
+            // Not traced itself, like the SDK's own exports: it is telemetry plumbing, not the service's work.
+            const response = await context.with(suppressTracing(context.active()), () => fetchImpl(`${settings.url}/v1/bfast/functions`, {method: 'POST', body,
+                headers: {'Content-Type': 'application/json', ...(key ? {Authorization: `Bearer ${key}`} : {})}}));
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             attempt = 0;
             warned = false;
