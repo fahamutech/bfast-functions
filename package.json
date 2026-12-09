@@ -1,13 +1,13 @@
 {
   "name": "bfast-function",
-  "version": "3.2.6",
+  "version": "3.3.0",
   "private": false,
   "description": "A serverless function engine for Node.js, built on top of Express.js and Socket.IO.",
   "main": "src/index.mjs",
   "module": "src/index.mjs",
   "license": "MIT",
   "scripts": {
-    "start": "node src/start.mjs",
+    "start": "node --import ./src/telemetry/register.mjs src/start.mjs",
     "test": "npx mocha ./specs"
   },
   "keywords": [
@@ -28,6 +28,16 @@
     "url": "https://github.com/bfast-cloud/bfast-functions/issues"
   },
   "dependencies": {
+    "@opentelemetry/api": "1.10.0",
+    "@opentelemetry/auto-instrumentations-node": "0.84.1",
+    "@opentelemetry/exporter-logs-otlp-proto": "0.302.0",
+    "@opentelemetry/exporter-metrics-otlp-proto": "0.302.0",
+    "@opentelemetry/exporter-trace-otlp-proto": "0.302.0",
+    "@opentelemetry/resources": "3.1.2",
+    "@opentelemetry/sdk-logs": "3.1.2",
+    "@opentelemetry/sdk-metrics": "3.1.2",
+    "@opentelemetry/sdk-node": "0.302.0",
+    "@opentelemetry/sdk-trace": "3.1.2",
     "bufferutil": "~4.1.0",
     "cookie-parser": "~1.4.7",
     "cors": "~2.8.6",
@@ -42,6 +52,7 @@
     "utf-8-validate": "~6.0.6"
   },
   "devDependencies": {
+    "@opentelemetry/context-async-hooks": "3.1.2",
     "chai": "~6.2.2",
     "chai-http": "~5.1.2",
     "mocha": "~11.7.5"

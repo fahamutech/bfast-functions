@@ -51,6 +51,7 @@ Start here:
 - [Environment variables](./docs/environment-variables.md)
 - [Docker](./docs/docker.md)
 - [Security and operations](./docs/security-and-ops.md)
+- [Telemetry](./docs/telemetry.md): traces, metrics and logs for every function, sent to an OpenTelemetry collector
 - [Validation scenarios](./docs/validation-scenarios.md)
 
 ## Quick Checks

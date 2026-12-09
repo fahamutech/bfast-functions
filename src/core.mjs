@@ -1,4 +1,5 @@
 import express from "express";
+import {telemetryState} from "./telemetry/runtime.mjs";
 import cookieParser from "cookie-parser";
 import logger from "morgan";
 import cors from "cors";
@@ -172,6 +173,9 @@ export async function gracefulShutdown({
                 server.close(done);
             }
         });
+        // Send buffered telemetry before exiting (bounded; no-op when telemetry is off).
+        telemetryState.stopCatalogue?.();
+        await telemetryState.shutdown();
         clearTimeout(timer);
         log('FaaS engine stopped');
         exit(0);
