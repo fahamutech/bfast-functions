@@ -1,6 +1,6 @@
 {
   "name": "bfast-function",
-  "version": "3.3.0",
+  "version": "3.3.1",
   "private": false,
   "description": "A serverless function engine for Node.js, built on top of Express.js and Socket.IO.",
   "main": "src/index.mjs",
@@ -30,6 +30,7 @@
   "dependencies": {
     "@opentelemetry/api": "1.10.0",
     "@opentelemetry/auto-instrumentations-node": "0.84.1",
+    "@opentelemetry/core": "3.1.2",
     "@opentelemetry/exporter-logs-otlp-proto": "0.302.0",
     "@opentelemetry/exporter-metrics-otlp-proto": "0.302.0",
     "@opentelemetry/exporter-trace-otlp-proto": "0.302.0",

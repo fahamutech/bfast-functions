@@ -278,6 +278,7 @@ describe('telemetry: runtime end to end', function () {
         const traces = Buffer.concat(by('/v1/traces').map(r => r.body)).toString('latin1');
         assert.ok(traces.includes('normalhttpPublic') && traces.includes('GET /hi'), 'the request span carries the function name');
         assert.ok(!traces.includes('/functions-health'), 'the health check is not traced');
+        assert.ok(!traces.includes('/v1/bfast/functions'), 'the catalogue request is not traced');
         assert.ok(!traces.includes('middleware - '), 'express middleware spans are off');
         assert.ok(traces.includes('request handler - /hi'), 'route handler spans stay');
         assert.ok(by('/v1/traces').every(r => r.type === 'application/x-protobuf'));
