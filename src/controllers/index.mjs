@@ -7,6 +7,8 @@ import {run} from "./shell.mjs";
 import {fileURLToPath} from "url";
 import {createRequire} from 'module';
 import gitHttp from  "isomorphic-git/http/node";
+import {telemetryState, wrapEventHandler, wrapGuardHandler, wrapHttpHandler, wrapJobHandler} from "../telemetry/runtime.mjs";
+import {startCatalogueSync} from "../telemetry/catalogue.mjs";
 
 const require = createRequire(import.meta.url);
 const functionsDir = '../function/myF';
@@ -63,6 +65,9 @@ export async function deployFunctions(expressApp, nodeSchedule, socketIo, functi
         mountJob(jobFunctions, functions, nodeSchedule);
         mountHttpRoutes(httpRequestFunctions, functions, expressApp);
         mountEventRoutes(eventRequestFunctions, functions, socketIo);
+        // With telemetry on, tell the collector which functions this service exports.
+        telemetryState.stopCatalogue?.();
+        telemetryState.stopCatalogue = startCatalogueSync(functions);
 
         return Promise.resolve();
     } else {
@@ -280,10 +285,11 @@ export function mountGuards(httpGuardFunctions, functions, expressApp) {
             && functions[functionName].path.startsWith('/'))
             ? functions[functionName].path
             : '/';
+        const onGuard = wrapGuardHandler(functionName, functions[functionName], functions[functionName].onGuard);
         if (path === '/') {
-            expressApp.use(functions[functionName].onGuard);
+            expressApp.use(onGuard);
         } else {
-            expressApp.use(path, functions[functionName].onGuard);
+            expressApp.use(path, onGuard);
         }
     });
 }
@@ -296,7 +302,7 @@ export function mountGuards(httpGuardFunctions, functions, expressApp) {
  */
 export function mountJob(jobFunctions, functions, nodeSchedule) {
     jobFunctions.forEach(functionName => {
-        nodeSchedule.scheduleJob(functions[functionName]['rule'], functions[functionName]['onJob']);
+        nodeSchedule.scheduleJob(functions[functionName]['rule'], wrapJobHandler(functionName, functions[functionName], functions[functionName]['onJob']));
     });
 }
 
@@ -311,11 +317,8 @@ export function mountHttpRoutes(httpRequestFunctions, functions, expressApp) {
         const method = typeof functions[functionName].method === 'string'
             ? functions[functionName].method.toString().toLowerCase()
             : 'all';
-        if (functions[functionName].path) {
-            expressApp[method](functions[functionName].path, functions[functionName].onRequest);
-        } else {
-            expressApp[method](`/functions/${functionName}`, functions[functionName].onRequest);
-        }
+        const path = functions[functionName].path || `/functions/${functionName}`;
+        expressApp[method](path, wrapHttpHandler(functionName, functions[functionName], method, path, functions[functionName].onRequest));
     });
 }
 
@@ -327,9 +330,10 @@ export function mountHttpRoutes(httpRequestFunctions, functions, expressApp) {
  */
 export function mountEventRoutes(eventRequestFunctions, functions, socketIo) {
     eventRequestFunctions.forEach(functionName => {
+        const onEvent = wrapEventHandler(functionName, functions[functionName], functions[functionName].onEvent);
         socketIo.of(functions[functionName].name).on('connection', socket => {
             socket.on(functions[functionName].name, (data) => {
-                functions[functionName].onEvent(
+                onEvent(
                     {auth: data.auth, body: data.body},
                     {
                         socket: socket,

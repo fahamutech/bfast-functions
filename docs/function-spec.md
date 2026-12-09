@@ -120,6 +120,15 @@ export const everyMinute = {
 };
 ```
 
+## Telemetry settings (any descriptor)
+
+Optional `telemetry` on an HTTP, socket event or job descriptor, used when the runtime sends
+telemetry (`BFAST_TELEMETRY_URL`):
+- `telemetry: false` — no span, metrics or logs for this function
+- `telemetry: {traces, metrics, logs, sampleRate}` — turn parts off (`false`) or trace a share of calls (0–1)
+
+See [Telemetry](./telemetry.md).
+
 ## Built-in descriptors
 
 The runtime adds two built-ins automatically:

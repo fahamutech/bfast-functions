@@ -48,6 +48,8 @@ error names the environment variable and file path but never logs the secret val
   `START_SCRIPT` runs a server that does not serve `/functions-health` on `PORT`)
 - `BFAST_RAW_BODY` (set to `true` to expose the original JSON bytes as a Buffer
   at `request.rawBody` for webhook signature verification; disabled by default)
+- `BFAST_TELEMETRY_URL`, `BFAST_TELEMETRY_KEY` and related `BFAST_TELEMETRY_*` settings send
+  traces, metrics and logs of every function to a collector; off by default. See [Telemetry](./telemetry.md).
 
 ## Examples
 
