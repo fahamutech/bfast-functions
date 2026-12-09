@@ -24,6 +24,15 @@ and `/v1/logs`; the catalogue goes as JSON to `/v1/bfast/functions`. Each reques
 `Authorization: Bearer <key>`. If the collector is unreachable, telemetry is dropped and the
 service keeps running; buffered data is sent on shutdown (at most 3 seconds).
 
+## Tracing one user or device
+
+Incoming requests record these headers as span attributes when a request has them:
+`x-user-id`, `x-device-id`, `x-device-type`, `x-device-model` and `x-app-version` (as
+`http.request.header.x-device-id` and so on). Send them from your apps, and on the collector's Traces
+page filter by, or group by, `http.request.header.x-device-id` to follow one device. Change the list with
+`BFAST_TELEMETRY_CAPTURE_HEADERS` (comma-separated, or `none`). `Authorization`, cookies and
+`x-api-key` are never recorded.
+
 ## Per-function settings
 
 A descriptor can turn parts off or trace only a share of its calls with `telemetry`:
@@ -63,6 +72,7 @@ service-wide settings.
 | `BFAST_TELEMETRY_SERVICE_NAME` | `OTEL_SERVICE_NAME`, then `PROJECT_ID`, then the hostname | Name the collector shows |
 | `BFAST_TELEMETRY_SAMPLE_RATE` | `1` | Share of requests to trace (0–1). Traces started upstream (Traefik) keep their decision |
 | `BFAST_TELEMETRY_LOGS` | on | `off` stops sending console output |
+| `BFAST_TELEMETRY_CAPTURE_HEADERS` | `x-user-id,x-device-id,x-device-type,x-device-model,x-app-version` | Request headers recorded on request spans, or `none` |
 | `BFAST_TELEMETRY_INSTRUMENTATIONS` | `http,express,undici,socket.io,mongodb,mongoose,pg,mysql2,redis,ioredis` | Comma-separated auto-instrumentations, or `all` |
 | `BFAST_TELEMETRY_METRICS_INTERVAL_MS` | `60000` | How often metrics are sent (minimum 5000) |
 | `BFAST_TELEMETRY_CATALOGUE_INTERVAL_MS` | `600000` | How often the catalogue is re-sent (minimum 60000) |

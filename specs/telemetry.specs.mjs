@@ -33,6 +33,10 @@ describe('telemetry: configuration', () => {
         assert.strictEqual(c.sampleRate, 1, 'the rate is clamped to 0..1');
         assert.strictEqual(c.logs, true);
         assert.match(c.instrumentations, /http,express/);
+        assert.deepStrictEqual(c.captureHeaders, ['x-user-id', 'x-device-id', 'x-device-type', 'x-device-model', 'x-app-version']);
+        assert.deepStrictEqual(telemetryConfig({BFAST_TELEMETRY_URL: 'http://t', BFAST_TELEMETRY_CAPTURE_HEADERS: 'X-Tenant, authorization,cookie,bad header,x-tenant'}).captureHeaders, ['x-tenant'],
+            'names are normalised, de-duplicated and secrets are never captured');
+        assert.deepStrictEqual(telemetryConfig({BFAST_TELEMETRY_URL: 'http://t', BFAST_TELEMETRY_CAPTURE_HEADERS: 'none'}).captureHeaders, []);
     });
     it('reads the key from a Docker secret or *_FILE path', () => {
         const dir = mkdtempSync(join(tmpdir(), 'bfast-telemetry-'));
@@ -260,7 +264,7 @@ describe('telemetry: runtime end to end', function () {
         try {
             for (let i = 0; i < 100 && !output.includes('Listening on'); i++) await wait(100);
             assert.match(output, /telemetry: sending traces, metrics and logs/);
-            const hi = await fetch(`http://127.0.0.1:${port}/hi`);
+            const hi = await fetch(`http://127.0.0.1:${port}/hi`, {headers: {'x-device-id': 'device-123', authorization: 'Bearer secret-token'}});
             assert.strictEqual(hi.status, 200);
             await fetch(`http://127.0.0.1:${port}/functions-health`);
             await wait(800);
@@ -279,6 +283,8 @@ describe('telemetry: runtime end to end', function () {
         assert.ok(traces.includes('normalhttpPublic') && traces.includes('GET /hi'), 'the request span carries the function name');
         assert.ok(!traces.includes('/functions-health'), 'the health check is not traced');
         assert.ok(!traces.includes('/v1/bfast/functions'), 'the catalogue request is not traced');
+        assert.ok(traces.includes('http.request.header.x-device-id') && traces.includes('device-123'), 'identity headers are recorded');
+        assert.ok(!traces.includes('secret-token'), 'the Authorization header is not');
         assert.ok(!traces.includes('middleware - '), 'express middleware spans are off');
         assert.ok(traces.includes('request handler - /hi'), 'route handler spans stay');
         assert.ok(by('/v1/traces').every(r => r.type === 'application/x-protobuf'));

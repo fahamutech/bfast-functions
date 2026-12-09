@@ -61,6 +61,7 @@ export async function startTelemetry(config) {
             // Spans for each middleware (body parsers, cors…) add many tiny spans to every request; keep route handlers.
             '@opentelemetry/instrumentation-express': {ignoreLayersType: ['middleware']},
             '@opentelemetry/instrumentation-http': {
+                headersToSpanAttributes: {server: {requestHeaders: config.captureHeaders || []}},
                 // Keep the incoming request's span so the route wrapper can name it after the function.
                 requestHook: (span, request) => { if (request && typeof request.setHeader !== 'function') request[SERVER_SPAN] = span; }
             }
